@@ -1,0 +1,20 @@
+{
+  "shapes": [
+    { "name": "I", "color": 1, "size": 4, "rotations": ["....", "####", "....", "...."] },
+    { "name": "J", "color": 2, "size": 3, "rotations": ["#..", "###", "..."] },
+    { "name": "L", "color": 3, "size": 3, "rotations": ["..#", "###", "..."] },
+    { "name": "O", "color": 4, "size": 2, "rotations": ["##", "##"] },
+    { "name": "S", "color": 5, "size": 3, "rotations": [".##", "##.", "..."] },
+    { "name": "T", "color": 6, "size": 3, "rotations": [".#.", "###", "..."] },
+    { "name": "Z", "color": 7, "size": 3, "rotations": ["##.", ".##", "..."] }
+  ],
+  "scoring": {
+    "perLine": 100
+  },
+  "linesPerLevel": 10,
+  "gravity": {
+    "baseMs": 800,
+    "factor": 0.85,
+    "minMs": 90
+  }
+}

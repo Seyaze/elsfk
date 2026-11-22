@@ -1,0 +1,14 @@
+{
+  "shapes": [
+    { "name": "X", "color": 10, "size": 3, "rotations": [".#.", "###", ".#."] },
+    { "name": "U", "color": 14, "size": 3, "rotations": ["#.#", "###", "..."] }
+  ],
+  "scoring": {
+    "linesToPoints": {
+      "1": 100,
+      "2": 300,
+      "3": 500,
+      "4": 800
+    }
+  }
+}
