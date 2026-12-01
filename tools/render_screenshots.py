@@ -1,7 +1,10 @@
-"""从 --demo 导出的状态快照生成报告用截图与架构图。
+"""生成报告用的架构图（以及早期示意图的辅助代码，报告已不再使用示意图）。
 
 用法（在仓库根目录）：
-    python tools/render_screenshots.py docs/demo-state.json docs/screenshots
+    python tools/render_screenshots.py docs/screenshots
+
+控制台运行截图请使用：
+    python tools/ansi_frame_to_png.py docs/demo-frame.ansi docs/screenshots/gameplay.png
 """
 
 from __future__ import annotations
@@ -56,6 +59,8 @@ def rounded(draw, box, radius, fill, outline=None, width=1):
 
 
 def make_gameplay(snapshot_path: Path, out_dir: Path) -> Path:
+    # 已弃用：报告中的运行画面改为 ConsoleRenderer 实际输出的 ANSI 帧渲染图
+    # （tools/ansi_frame_to_png.py），这里保留仅用于早期示意图对比。
     data = json.loads(snapshot_path.read_text(encoding="utf-8"))
     width, height = data["width"], data["height"]
     cells = data["cells"]
@@ -310,14 +315,12 @@ def make_architecture(out_dir: Path) -> Path:
 
 
 def main() -> int:
-    if len(sys.argv) < 3:
-        print("用法: python tools/render_screenshots.py <snapshot.json> <out_dir>")
+    if len(sys.argv) < 2:
+        print("用法: python tools/render_screenshots.py <out_dir>")
         return 2
 
-    snapshot = Path(sys.argv[1])
-    out_dir = Path(sys.argv[2])
+    out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
-    print(make_gameplay(snapshot, out_dir))
     print(make_architecture(out_dir))
     return 0
 

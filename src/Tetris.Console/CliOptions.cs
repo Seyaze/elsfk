@@ -30,6 +30,8 @@ public sealed class CliOptions
 
     public string? OutputPath { get; private set; }
 
+    public string? AnsiOutputPath { get; private set; }
+
     public string? SnapshotPath { get; private set; }
 
     public string? ConfigPath { get; private set; }
@@ -77,6 +79,9 @@ public sealed class CliOptions
                 case "--out":
                     options.OutputPath = TakeValue(args, ref i, arg);
                     break;
+                case "--ansi-out":
+                    options.AnsiOutputPath = TakeValue(args, ref i, arg);
+                    break;
                 case "--snapshot":
                     options.SnapshotPath = TakeValue(args, ref i, arg);
                     break;
@@ -120,6 +125,7 @@ public sealed class CliOptions
               --pieces N        演示/模拟放置的方块数量（默认 40）
               --seed N          随机种子；不指定时交互模式使用随机种子
               --out PATH        把最终画面保存为 UTF-8 文本
+              --ansi-out PATH   把带 ANSI 颜色的整帧保存为文本（终端截图用）
               --snapshot PATH   把最终游戏状态保存为 JSON（用于截图/分析）
               --config PATH     指定 JSON 配置文件（默认 config/tetrominoes.json）
               --data PATH       指定最高分 XML 路径

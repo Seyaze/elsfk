@@ -78,6 +78,10 @@ dotnet run --project src/Tetris.Console -- --selftest
 # AI 演示 40 个方块，并把最终画面保存为文本
 dotnet run --project src/Tetris.Console -- --demo --pieces 40 --seed 42 --out docs/demo-frame.txt
 
+# 同时导出带 ANSI 颜色的真实整帧，再渲染成终端风格截图
+dotnet run --project src/Tetris.Console -- --demo --pieces 40 --seed 42 --ansi-out docs/demo-frame.ansi
+python tools/ansi_frame_to_png.py docs/demo-frame.ansi docs/screenshots/gameplay.png
+
 # 输出 JSON 统计数据（分数、消行、等级、AI 平均耗时）
 dotnet run --project src/Tetris.Console -- --simulate --pieces 500 --seed 20261201
 
@@ -213,10 +217,11 @@ dotnet run --project tests/Tetris.Tests
 │  ├─ 研究报告.md                   # 报告源文
 │  ├─ 课程设计报告.docx             # 提交用报告
 │  ├─ screenshots/                  # 运行截图与架构图
-│  └─ demo-frame.txt                # --demo 导出的画面
+│  └─ demo-frame.txt / .ansi        # --demo 导出的纯文本 / 彩色整帧
 ├─ tools/
 │  ├─ build_report_docx.py          # 由 Markdown 生成报告
-│  └─ render_screenshots.py         # 由状态快照生成截图/架构图
+│  ├─ ansi_frame_to_png.py          # 把实际 ANSI 整帧渲染为终端截图
+│  └─ render_screenshots.py         # 生成架构图（旧示意图代码已弃用）
 ├─ publish/                         # dotnet publish 产物（不提交 Git）
 ├─ AI使用声明.md
 └─ README.md

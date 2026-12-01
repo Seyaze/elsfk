@@ -71,7 +71,8 @@ internal static class App
     {
         var result = Simulation.RunAi(settings, options.Seed, options.Pieces);
         var renderer = new ConsoleRenderer(settings.Catalog);
-        var frame = renderer.Render(result.Session.State, new UiStatus { UseAnsi = false });
+        var state = result.Session.State;
+        var frame = renderer.Render(state, new UiStatus { UseAnsi = false });
 
         if (!string.IsNullOrWhiteSpace(options.OutputPath))
         {
@@ -90,7 +91,20 @@ internal static class App
             Console.WriteLine(frame);
         }
 
-        var state = result.Session.State;
+        if (!string.IsNullOrWhiteSpace(options.AnsiOutputPath))
+        {
+            var ansiFrame = renderer.Render(state, new UiStatus { UseAnsi = true });
+            var fullPath = Path.GetFullPath(options.AnsiOutputPath);
+            var directory = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllText(fullPath, ansiFrame, new UTF8Encoding(false));
+            Console.WriteLine($"ANSI 整帧已保存：{fullPath}");
+        }
+
         if (!string.IsNullOrWhiteSpace(options.SnapshotPath))
         {
             SnapshotWriter.Save(state, options.SnapshotPath, highScore: state.Score, paused: false);
