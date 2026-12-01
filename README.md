@@ -39,17 +39,17 @@
 **工程与健壮性**
 
 - 游戏逻辑、渲染、输入、测试分层；
-- 83 个单元测试（xUnit 风格），离线可执行；
+- 83 个单元测试（官方 xUnit v3），全部通过；
 - 存档缺失、损坏、被占用、只读目录、非法配置、窗口缩放、快速按键、非法命令行参数均有降级处理；
 - 无界面自检、演示、状态快照与性能基准模式，便于自动化验收。
 
 ## 运行环境
 
-- **.NET SDK 8.0**（本项目在 8.0.425 上构建与测试）。
+- **.NET 10 SDK**（已在 10.0.404 上构建、测试和发布；`global.json` 要求 10.0.100 或更高的 feature band）。
 - Windows 10/11 控制台（Windows Terminal 或 cmd/PowerShell 均可）；建议启用 UTF-8 与 ANSI 颜色，程序会在不支持颜色时自动降级为无色文本。
-- 不依赖任何第三方 NuGet 包，可离线构建。
+- 主程序（Core/Console）不依赖第三方 NuGet 包；测试工程使用官方 xUnit v3（含 Microsoft.Testing.Platform）。
 
-> **关于 .NET 10**：作业要求 .NET 10（LTS），但开发机只安装了 .NET 8.0.425 SDK 且无网络，无法安装 .NET 10。项目未使用 .NET 8 之后才引入的 API；安装 .NET 10 SDK 后，把三个 `csproj` 中的 `<TargetFramework>net8.0</TargetFramework>` 改为 `net10.0`，重新 `dotnet build` 即可。此项偏差已在报告中说明。
+安装 .NET 10 SDK：<https://dotnet.microsoft.com/download/dotnet/10.0>。安装后 `dotnet --version` 应显示 `10.0.x`。
 
 ## 构建与运行
 
@@ -178,19 +178,24 @@ dotnet run --project src/Tetris.Console -- --config config/custom-shapes.example
 
 ## 测试
 
+- 83 个用例，覆盖棋盘、旋转/踢墙、消行、计分、等级、会话计时、状态复制、随机序列、XML 存档异常、AI、JSON 配置。
+- 测试使用官方 **xUnit v3**（`xunit.v3` 4.0.3），测试工程本身是可执行的 MTP 测试应用；`dotnet run` 会直接启动 xUnit 的 in-process runner。
+- 推荐命令（`global.json` 已启用新的 MTP `dotnet test` 模式）：
+
 ```powershell
-dotnet run --project tests/Tetris.Tests
+dotnet test
+# 或
+dotnet run --project tests/Tetris.Tests -c Release
 ```
 
-- 83 个用例，覆盖棋盘、旋转/踢墙、消行、计分、等级、会话计时、状态复制、随机序列、XML 存档异常、AI、JSON 配置。
-- 由于开发机离线、NuGet 缓存中没有 xUnit，测试使用与 xUnit 相同的 `[Fact]`、`[Theory]`、`[InlineData]`、`Assert` 写法，并由 `tests/Tetris.Tests/Program.cs` 的零依赖运行器执行。
-- 联网后切换到官方 xUnit：删除 `Program.cs` 与 `XunitShim.cs`，在测试工程中加入 `xunit`、`xunit.runner.visualstudio`、`Microsoft.NET.Test.Sdk` 包引用，然后 `dotnet test`；测试方法本身无需修改。
+- 如果终端不支持 MTP 的命名管道（部分受限沙箱），直接使用 `dotnet run` 即可；这是 xUnit v3 自带的运行方式，不需要 testhost。
 
 ## 项目结构
 
 ```text
 .
 ├─ Tetris.sln
+├─ global.json                       # .NET 10 SDK 约束 + MTP dotnet test 配置
 ├─ config/
 │  ├─ tetrominoes.json              # 默认形状 / 计分 / 重力配置
 │  └─ custom-shapes.example.json    # 新增 X、U 形与表驱动计分示例
@@ -212,7 +217,7 @@ dotnet run --project tests/Tetris.Tests
 │     ├─ Simulation.cs              # 演示 / 基准
 │     ├─ SnapshotWriter.cs          # 状态 JSON（截图用）
 │     └─ SelfTest.cs                # 无界面自检
-├─ tests/Tetris.Tests/              # 83 个测试
+├─ tests/Tetris.Tests/              # 83 个官方 xUnit v3 测试
 ├─ docs/
 │  ├─ 研究报告.md                   # 报告源文
 │  ├─ 课程设计报告.docx             # 提交用报告
@@ -221,6 +226,7 @@ dotnet run --project tests/Tetris.Tests
 ├─ tools/
 │  ├─ build_report_docx.py          # 由 Markdown 生成报告
 │  ├─ ansi_frame_to_png.py          # 把实际 ANSI 整帧渲染为终端截图
+│  ├─ fetch_nuget_packages.py       # 受限环境下递归下载测试包（可选）
 │  └─ render_screenshots.py         # 生成架构图（旧示意图代码已弃用）
 ├─ publish/                         # dotnet publish 产物（不提交 Git）
 ├─ AI使用声明.md
@@ -230,7 +236,7 @@ dotnet run --project tests/Tetris.Tests
 ## 构建与发布
 
 ```powershell
-# 发布（框架依赖，目标机需安装 .NET 8 运行时）
+# 发布（框架依赖，目标机需安装 .NET 10 运行时）
 dotnet publish src/Tetris.Console -c Release -o publish
 
 # 运行
@@ -241,8 +247,7 @@ publish/Tetris.Console.exe
 
 ## 已知限制
 
-- 运行环境为 .NET 8 而非要求的 .NET 10（原因见上）。
-- 测试运行器为项目内零依赖实现，不是官方 xUnit/MSTest 包（原因见上）。
+- 必须使用 .NET 10 SDK/运行时；只安装 .NET 8 时 `global.json` 会提示找不到匹配 SDK。
 - AI 为单步启发式，没有搜索和下一个方块预览，复杂堆叠下可能短视。
 - 界面为控制台；没有网络对战、回放、SQLite 排行榜等其他扩展。
 - 开发日志的提交时间集中在交付当天；如需满足“至少 4 个不同日期”的形式要求，应在后续继续按功能提交（仓库已按功能拆分提交）。

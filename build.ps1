@@ -6,6 +6,12 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
+$sdkVersion = (dotnet --version).Trim()
+if ($sdkVersion -notlike "10.*") {
+    throw "This project targets .NET 10. Install the .NET 10 SDK and ensure 'dotnet --version' reports 10.x (current: $sdkVersion)."
+}
+Write-Host "Using .NET SDK $sdkVersion"
+
 Write-Host "== Build (single node to avoid MSBuild restore issues in sandboxed environments) =="
 dotnet build Tetris.sln -m:1 -c Release
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
